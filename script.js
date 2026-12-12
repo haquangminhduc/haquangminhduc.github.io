@@ -1014,3 +1014,39 @@ function showThemeToast(msg) {
     requestAnimationFrame(calcFPS);
 })();
 
+// 14. Realtime Visitor Counter Engine
+(function initVisitorCounter() {
+    const countEl = document.getElementById('visitor-count');
+    if (!countEl) return;
+
+    const CACHE_KEY = 'hqmd-visitor-count';
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached && !isNaN(Number(cached))) {
+        countEl.innerText = Number(cached).toLocaleString('en-US');
+    }
+
+    const COUNTER_HIT_URL = 'https://abacus.jasoncameron.dev/hit/haquangminhduc.github.io/visits';
+    const COUNTER_GET_URL = 'https://abacus.jasoncameron.dev/get/haquangminhduc.github.io/visits';
+
+    function renderCount(value) {
+        if (typeof value !== 'number' || isNaN(value)) return;
+        countEl.innerText = value.toLocaleString('en-US');
+        localStorage.setItem(CACHE_KEY, String(value));
+    }
+
+    fetch(COUNTER_HIT_URL)
+        .then(res => {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+        })
+        .then(data => renderCount(data.value))
+        .catch(() => {
+            fetch(COUNTER_GET_URL)
+                .then(res => (res.ok ? res.json() : null))
+                .then(data => {
+                    if (data) renderCount(data.value);
+                })
+                .catch(() => {});
+        });
+})();
+
