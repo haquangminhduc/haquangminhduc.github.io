@@ -699,7 +699,10 @@ function updateAudioProgressBorder() {
     }
 }
 
+const DEFAULT_MUSIC_VOLUME = 0.05;
+
 if (bgAudio) {
+    bgAudio.volume = DEFAULT_MUSIC_VOLUME;
     bgAudio.addEventListener('timeupdate', updateAudioProgressBorder);
     bgAudio.addEventListener('play', updateAudioProgressBorder);
     bgAudio.addEventListener('pause', updateAudioProgressBorder);
@@ -769,7 +772,7 @@ function playMusic(isAutoAttempt = false) {
         audioCtx.resume().catch(() => {});
     }
     bgAudio.muted = false;
-    bgAudio.volume = 1.0;
+    bgAudio.volume = DEFAULT_MUSIC_VOLUME;
     const playPromise = bgAudio.play();
     if (playPromise !== undefined) {
         playPromise.then(() => {

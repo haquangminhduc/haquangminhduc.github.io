@@ -4,15 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
-    <!-- Smart Random 4-Seasons Dispatcher (Xuân - Hạ - Thu - Đông) -->
+    <!-- Seasonal 4-Seasons Dispatcher (Xuân - Hạ - Thu - Đông theo giờ Việt Nam GMT+7) -->
     <script>
         (function() {
             if (window.location.search.indexOf('classic') !== -1) return;
-            var seasons = ['spring.html', 'summer.html', 'autumn.html', 'winter.html'];
-            var last = sessionStorage.getItem('last_visited_season');
-            var pool = seasons.filter(function(s) { return s !== last; });
-            var pick = pool[Math.floor(Math.random() * pool.length)];
-            sessionStorage.setItem('last_visited_season', pick);
+            var vnDate = new Date(Date.now() + 7 * 60 * 60 * 1000);
+            var month = vnDate.getUTCMonth() + 1; // 1 - 12
+            var pick;
+            if (month >= 1 && month <= 3) {
+                pick = 'spring.html';
+            } else if (month >= 4 && month <= 6) {
+                pick = 'summer.html';
+            } else if (month >= 7 && month <= 9) {
+                pick = 'autumn.html';
+            } else {
+                pick = 'winter.html';
+            }
             window.location.replace(pick);
         })();
     </script>
@@ -182,8 +189,8 @@
             </div>
 
             <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                <!-- 4-Season Switcher Pill -->
-                <div class="flex items-center gap-0.5 py-0.5 px-1 rounded-full glass-pill border border-white/10">
+                <!-- 4-Season Switcher Pill (Hidden) -->
+                <div class="hidden items-center gap-0.5 py-0.5 px-1 rounded-full glass-pill border border-white/10" style="display: none;" aria-hidden="true">
                     <a href="spring.html" class="season-nav-item px-1.5 py-0.5 rounded-full text-xs opacity-60 hover:opacity-100" title="Mùa Xuân 🌸">🌸</a>
                     <a href="summer.html" class="season-nav-item px-1.5 py-0.5 rounded-full text-xs opacity-60 hover:opacity-100" title="Mùa Hạ ☀️">☀️</a>
                     <a href="autumn.html" class="season-nav-item px-1.5 py-0.5 rounded-full text-xs opacity-60 hover:opacity-100" title="Mùa Thu 🍁">🍁</a>
