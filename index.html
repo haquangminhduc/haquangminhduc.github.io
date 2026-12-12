@@ -26,7 +26,7 @@
     <!-- Primary SEO & Canonical -->
     <title>Hà Quang Minh Đức | Lập trình Web & Portfolio Cá Nhân</title>
     <meta name="title" content="Hà Quang Minh Đức | Lập trình Web & Portfolio Cá Nhân">
-    <meta name="description" content="Trang cá nhân chính thức của Hà Quang Minh Đức, lập trình viên web tại Nghệ An. Khám phá portfolio công nghệ, trải nghiệm hiệu ứng 4 mùa và âm nhạc thư giãn.">
+    <meta name="description" content="Trang cá nhân chính thức của Hà Quang Minh Đức, lập trình viên web tại Nghệ An. Khám phá portfolio công nghệ và trải nghiệm hiệu ứng 4 mùa sống động.">
     <meta name="keywords" content="Hà Quang Minh Đức, haquangminhduc, profile, bio, portfolio, lap trinh web, web developer, Nghe An">
     <meta name="author" content="Hà Quang Minh Đức">
     <link rel="canonical" href="https://haquangminhduc.github.io/">
@@ -35,7 +35,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://haquangminhduc.github.io/">
     <meta property="og:title" content="Hà Quang Minh Đức | Lập trình Web & Portfolio Cá Nhân">
-    <meta property="og:description" content="Trang cá nhân chính thức của Hà Quang Minh Đức, lập trình viên web tại Nghệ An. Khám phá portfolio công nghệ, trải nghiệm hiệu ứng 4 mùa và âm nhạc thư giãn.">
+    <meta property="og:description" content="Trang cá nhân chính thức của Hà Quang Minh Đức, lập trình viên web tại Nghệ An. Khám phá portfolio công nghệ và trải nghiệm hiệu ứng 4 mùa sống động.">
     <meta property="og:image" content="https://haquangminhduc.github.io/social-preview.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -46,7 +46,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://haquangminhduc.github.io/">
     <meta name="twitter:title" content="Hà Quang Minh Đức | Lập trình Web & Portfolio Cá Nhân">
-    <meta name="twitter:description" content="Trang cá nhân chính thức của Hà Quang Minh Đức, lập trình viên web tại Nghệ An. Khám phá portfolio công nghệ, trải nghiệm hiệu ứng 4 mùa và âm nhạc thư giãn.">
+    <meta name="twitter:description" content="Trang cá nhân chính thức của Hà Quang Minh Đức, lập trình viên web tại Nghệ An. Khám phá portfolio công nghệ và trải nghiệm hiệu ứng 4 mùa sống động.">
     <meta name="twitter:image" content="https://haquangminhduc.github.io/social-preview.png">
     <!-- JSON-LD Structured Data (Person & WebSite) -->
     <script type="application/ld+json">
@@ -75,7 +75,7 @@
           "@id": "https://haquangminhduc.github.io/#website",
           "url": "https://haquangminhduc.github.io/",
           "name": "Hà Quang Minh Đức | Lập trình Web & Portfolio Cá Nhân",
-          "description": "Trang cá nhân chính thức của Hà Quang Minh Đức, lập trình viên web tại Nghệ An. Khám phá portfolio công nghệ, trải nghiệm hiệu ứng 4 mùa và âm nhạc thư giãn.",
+          "description": "Trang cá nhân chính thức của Hà Quang Minh Đức, lập trình viên web tại Nghệ An. Khám phá portfolio công nghệ và trải nghiệm hiệu ứng 4 mùa sống động.",
           "inLanguage": "vi",
           "publisher": {
             "@id": "https://haquangminhduc.github.io/#person"
@@ -123,7 +123,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="min-h-screen min-h-[100dvh] w-full overflow-x-hidden overflow-y-auto flex items-center justify-center p-2.5 xs:p-3 sm:p-5 text-slate-100 relative selection:bg-indigo-500 selection:text-white">
+<body class="min-h-screen min-h-[100dvh] w-full overflow-x-hidden overflow-y-auto flex justify-center text-slate-100 relative selection:bg-indigo-500 selection:text-white">
 
     <!-- Aesthetic Liquid Glass Preloader Screen -->
     <div id="preloader" class="fixed inset-0 z-[100] bg-[#05070d] flex flex-col items-center justify-center transition-opacity duration-700 ease-out pointer-events-auto">
@@ -162,11 +162,8 @@
     <div class="rgb-orb-2" id="glow-2"></div>
     <div class="rgb-orb-3" id="glow-3"></div>
 
-    <!-- Background Audio Element -->
-    <audio id="bg-audio" loop preload="auto" playsinline webkit-playsinline src="thế giới của anh.mp3"></audio>
-
     <!-- Main Container -->
-    <main class="relative z-10 w-full max-w-md mx-auto flex flex-col justify-center min-h-[100dvh] py-2 sm:py-4">
+    <main class="relative z-10 w-full max-w-md mx-auto my-auto flex flex-col justify-center py-1 sm:py-2">
 
         <!-- Top Bar: Live Clock & Realtime Weather Indicator -->
         <div class="flex items-center justify-between px-1 sm:px-2 mb-2 sm:mb-3">
@@ -206,14 +203,8 @@
                     <span id="visitor-count" class="font-semibold text-slate-200">--</span>
                 </div>
 
-                <!-- Music Toggle Button -->
-                <button id="music-toggle-btn" onclick="toggleMusic(event)" class="flex items-center gap-1 py-1 px-2 rounded-full glass-pill text-[10px] text-slate-300 hover:text-white active:scale-95 transition cursor-pointer" title="Bật / Tắt nhạc nền">
-                    <i id="music-icon" class="fa-solid fa-music text-indigo-400 text-[10px]"></i>
-                    <i id="music-infinity-icon" class="fa-solid fa-infinity text-indigo-400 text-[11px]"></i>
-                </button>
-
                 <!-- Interactive Theme Switcher Button -->
-                <button onclick="cycleTheme()" class="hidden xs:flex items-center gap-1 py-1 px-1.5 sm:px-2 rounded-full glass-pill hover:scale-105 active:scale-95 transition cursor-pointer group" title="Bấm để Đổi Giao Diện Ambient Theme">
+                <button onclick="cycleTheme()" class="flex items-center gap-1 py-1.5 px-2 rounded-full glass-pill hover:scale-105 active:scale-95 transition cursor-pointer group" title="Bấm để Đổi Giao Diện Ambient Theme">
                     <span class="w-2 h-2 rounded-full bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.6)] animate-pulse"></span>
                     <span class="w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.6)]"></span>
                     <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]"></span>
@@ -228,38 +219,12 @@
             <!-- Subtle Card Top RGB Highlight -->
             <div class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-[1.5px] bg-gradient-to-r from-transparent via-indigo-400/60 to-transparent"></div>
 
-            <!-- Dynamic Audio Progress Border SVG Overlay -->
-            <svg id="audio-progress-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="audio-progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#38bdf8" />
-                        <stop offset="35%" stop-color="#818cf8" />
-                        <stop offset="70%" stop-color="#c084fc" />
-                        <stop offset="100%" stop-color="#f43f5e" />
-                    </linearGradient>
-                    <filter id="progress-glow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feGaussianBlur stdDeviation="3" result="blur" />
-                        <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
-                </defs>
-                <path id="card-audio-progress-bar"
-                      fill="none"
-                      stroke="url(#audio-progress-gradient)"
-                      stroke-width="3.5"
-                      stroke-linecap="round"
-                      filter="url(#progress-glow)"
-                      style="stroke-dasharray: 2000; stroke-dashoffset: 2000; transition: stroke-dashoffset 0.15s linear, opacity 0.4s ease; opacity: 0;" />
-            </svg>
-
             <!-- Center Hero Profile Header -->
             <div class="flex flex-col items-center text-center">
                 
                 <!-- Avatar with Glowing Neon Ring & Verified Badge -->
                 <div class="relative group cursor-pointer">
-                    <div class="relative w-18 h-18 xs:w-20 xs:h-20 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl p-1 bg-gradient-to-tr from-blue-600 via-indigo-500 to-sky-400 shadow-[0_0_25px_rgba(56,189,248,0.35)] group-hover:scale-105 group-hover:shadow-[0_0_35px_rgba(56,189,248,0.5)] transition-all duration-300">
+                    <div class="relative w-16 h-16 xs:w-20 xs:h-20 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl p-1 bg-gradient-to-tr from-blue-600 via-indigo-500 to-sky-400 shadow-[0_0_25px_rgba(56,189,248,0.35)] group-hover:scale-105 group-hover:shadow-[0_0_35px_rgba(56,189,248,0.5)] transition-all duration-300">
                         <img src="avtcatrose.jpg" alt="Hà Quang Minh Đức" class="w-full h-full object-cover rounded-[1.1rem] sm:rounded-[1.35rem]">
                     </div>
                     <!-- Verified Status Badge -->
@@ -294,7 +259,7 @@
                     </div>
 
                     <!-- Typewriter Text Quote -->
-                    <div class="mt-2.5 w-full py-2 px-3 sm:px-4 rounded-xl sm:rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center gap-2 text-[10.5px] xs:text-[11px] sm:text-xs text-slate-300 min-h-[40px] xs:min-h-[42px]">
+                    <div class="mt-2.5 w-full py-2 px-3 sm:px-4 rounded-xl sm:rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center gap-2 text-[10.5px] xs:text-[11px] sm:text-xs text-slate-300 min-h-[52px] xs:min-h-[48px] sm:min-h-[44px]">
                         <i class="fa-solid fa-quote-left text-[9px] sm:text-[10px] text-sky-400/80 shrink-0"></i>
                         <div class="flex-1 min-w-0 text-center leading-snug">
                             <span id="typewriter-text" class="italic tracking-tight text-slate-200"></span>

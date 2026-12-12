@@ -58,7 +58,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="season-winter min-h-screen min-h-[100dvh] w-full overflow-x-hidden overflow-y-auto flex items-center justify-center p-2.5 xs:p-3 sm:p-5 text-slate-100 relative selection:bg-cyan-500 selection:text-black">
+<body class="season-winter min-h-screen min-h-[100dvh] w-full overflow-x-hidden overflow-y-auto flex justify-center text-slate-100 relative selection:bg-cyan-500 selection:text-black">
 
     <!-- Preloader -->
     <div id="preloader" class="fixed inset-0 z-[100] bg-[#020610] flex flex-col items-center justify-center transition-opacity duration-700 ease-out pointer-events-auto">
@@ -95,11 +95,8 @@
     <canvas id="stars-canvas" class="fixed inset-0 pointer-events-none z-[1]"></canvas>
     <canvas id="shooting-stars-canvas" class="fixed inset-0 pointer-events-none z-30"></canvas>
 
-    <!-- Audio Element -->
-    <audio id="bg-audio" loop preload="auto" playsinline webkit-playsinline src="để dành cho em.mp3"></audio>
-
     <!-- Main Container -->
-    <main class="relative z-10 w-full max-w-md mx-auto flex flex-col justify-center min-h-[100dvh] py-2 sm:py-4">
+    <main class="relative z-10 w-full max-w-md mx-auto my-auto flex flex-col justify-center py-1 sm:py-2">
 
         <!-- Top Bar -->
         <div class="flex items-center justify-between px-1 sm:px-2 mb-2 sm:mb-3">
@@ -138,12 +135,6 @@
                     <i class="fa-solid fa-eye text-cyan-400 text-[10px]"></i>
                     <span id="visitor-count" class="font-semibold text-slate-200">--</span>
                 </div>
-
-                <!-- Music Button -->
-                <button id="music-toggle-btn" onclick="toggleMusic(event)" class="flex items-center gap-1 py-1 px-2 rounded-full glass-pill text-[10px] text-slate-300 hover:text-white active:scale-95 transition cursor-pointer" title="Bật / Tắt nhạc">
-                    <i id="music-icon" class="fa-solid fa-music text-cyan-400 text-[10px]"></i>
-                    <i id="music-infinity-icon" class="fa-solid fa-infinity text-cyan-400 text-[11px]"></i>
-                </button>
             </div>
         </div>
 
@@ -158,7 +149,7 @@
                 
                 <!-- Avatar with Frost Glow Ring -->
                 <div class="relative group cursor-pointer">
-                    <div class="relative w-18 h-18 xs:w-20 xs:h-20 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl p-1 bg-gradient-to-tr from-cyan-500 via-sky-400 to-indigo-500 shadow-[0_0_25px_rgba(56,189,248,0.35)] group-hover:scale-105 group-hover:shadow-[0_0_35px_rgba(56,189,248,0.55)] transition-all duration-300">
+                    <div class="relative w-16 h-16 xs:w-20 xs:h-20 sm:w-24 sm:h-24 rounded-2xl sm:rounded-3xl p-1 bg-gradient-to-tr from-cyan-500 via-sky-400 to-indigo-500 shadow-[0_0_25px_rgba(56,189,248,0.35)] group-hover:scale-105 group-hover:shadow-[0_0_35px_rgba(56,189,248,0.55)] transition-all duration-300">
                         <img src="avtcatrose.jpg" alt="Hà Quang Minh Đức" class="w-full h-full object-cover rounded-[1.1rem] sm:rounded-[1.35rem]">
                     </div>
                     <!-- Verified Status Badge -->
@@ -194,7 +185,7 @@
                     </div>
 
                     <!-- Typewriter Text Quote -->
-                    <div class="mt-2.5 w-full py-2 px-3 sm:px-4 rounded-xl sm:rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center gap-2 text-[10.5px] xs:text-[11px] sm:text-xs text-slate-300 min-h-[40px] xs:min-h-[42px]">
+                    <div class="mt-2.5 w-full py-2 px-3 sm:px-4 rounded-xl sm:rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center gap-2 text-[10.5px] xs:text-[11px] sm:text-xs text-slate-300 min-h-[52px] xs:min-h-[48px] sm:min-h-[44px]">
                         <i class="fa-solid fa-quote-left text-[9px] sm:text-[10px] text-cyan-400/80 shrink-0"></i>
                         <div class="flex-1 min-w-0 text-center leading-snug">
                             <span id="typewriter-text" class="italic tracking-tight text-slate-200"></span>
@@ -287,7 +278,6 @@
     <script src="seasons.js"></script>
     <script>
         initSeasonParticles('winter');
-        selectSeasonalTrack('winter');
     </script>
 </body>
 </html>

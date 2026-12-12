@@ -31,7 +31,9 @@ function initSeasonParticles(season) {
         // Cứ mỗi 4 - 8 giây có 1 đợt gió nhẹ thoảng qua
         const delay = Math.random() * 4000 + 4500;
         setTimeout(() => {
-            targetBreeze = Math.random() * 2.4 + 1.2; // Tốc độ gió tự nhiên
+            if (!document.hidden) {
+                targetBreeze = Math.random() * 2.4 + 1.2; // Tốc độ gió tự nhiên
+            }
             // Cơn gió kéo dài 2 - 4 giây rồi êm ả trở lại
             setTimeout(() => {
                 targetBreeze = 0;
@@ -43,6 +45,7 @@ function initSeasonParticles(season) {
 
     // Interactive Touch & Mouse Flutter (Chạm ngón tay hoặc rê chuột để làm xao động cánh hoa / lá)
     const handlePointerWind = (e) => {
+        if (e.touches && e.touches.length === 0) return;
         const px = e.touches ? e.touches[0].clientX : e.clientX;
         const py = e.touches ? e.touches[0].clientY : e.clientY;
         if (!px || !py) return;
@@ -65,10 +68,13 @@ function initSeasonParticles(season) {
     window.addEventListener('touchmove', handlePointerWind, { passive: true });
 
     window.addEventListener('resize', () => {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        if (nextW === width && nextH === height) return;
+        width = canvas.width = nextW;
+        height = canvas.height = nextH;
         isMobile = width < 768;
-    });
+    }, { passive: true });
 
     // Particle Classes
     if (season === 'spring') {
@@ -109,16 +115,25 @@ function initSeasonParticles(season) {
             ctx.restore();
         }
 
-        function animateSakura() {
+        let lastTime = performance.now();
+        function animateSakura(now) {
+            if (document.hidden) {
+                lastTime = now;
+                requestAnimationFrame(animateSakura);
+                return;
+            }
+            const dt = Math.min((now - lastTime) / 16.667, 2.5);
+            lastTime = now;
+
             ctx.clearRect(0, 0, width, height);
-            breeze += (targetBreeze - breeze) * 0.035;
+            breeze += (targetBreeze - breeze) * Math.min(0.035 * dt, 1);
 
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
-                p.x += p.speedX + Math.sin(p.angle * 0.03) * 0.8 + breeze * 1.6;
-                p.y += p.speedY + (breeze > 0.6 ? -0.25 : 0);
-                p.angle += p.angularSpeed + breeze * 0.8;
-                p.flip += p.flipSpeed + breeze * 0.015;
+                p.x += (p.speedX + Math.sin(p.angle * 0.03) * 0.8 + breeze * 1.6) * dt;
+                p.y += (p.speedY + (breeze > 0.6 ? -0.25 : 0)) * dt;
+                p.angle += (p.angularSpeed + breeze * 0.8) * dt;
+                p.flip += (p.flipSpeed + breeze * 0.015) * dt;
 
                 if (p.y > height + 20) {
                     p.y = -20;
@@ -131,7 +146,7 @@ function initSeasonParticles(season) {
             }
             requestAnimationFrame(animateSakura);
         }
-        animateSakura();
+        requestAnimationFrame(animateSakura);
 
     } else if (season === 'summer') {
         // --- ☀️ SUMMER FIREFLIES & SUN SHIMMER ---
@@ -151,15 +166,24 @@ function initSeasonParticles(season) {
         }
 
         let time = 0;
-        function animateSummer() {
+        let lastTime = performance.now();
+        function animateSummer(now) {
+            if (document.hidden) {
+                lastTime = now;
+                requestAnimationFrame(animateSummer);
+                return;
+            }
+            const dt = Math.min((now - lastTime) / 16.667, 2.5);
+            lastTime = now;
+
             ctx.clearRect(0, 0, width, height);
-            time += 0.02;
-            breeze += (targetBreeze - breeze) * 0.035;
+            time += 0.02 * dt;
+            breeze += (targetBreeze - breeze) * Math.min(0.035 * dt, 1);
 
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
-                p.x += p.speedX + Math.sin(time + p.pulseOffset) * 0.4 + breeze * 0.7;
-                p.y += p.speedY + Math.cos(time + p.pulseOffset) * 0.3;
+                p.x += (p.speedX + Math.sin(time + p.pulseOffset) * 0.4 + breeze * 0.7) * dt;
+                p.y += (p.speedY + Math.cos(time + p.pulseOffset) * 0.3) * dt;
 
                 if (p.x < -10) p.x = width + 10;
                 if (p.x > width + 10) p.x = -10;
@@ -183,7 +207,7 @@ function initSeasonParticles(season) {
             }
             requestAnimationFrame(animateSummer);
         }
-        animateSummer();
+        requestAnimationFrame(animateSummer);
 
     } else if (season === 'autumn') {
         // --- 🍁 AUTUMN MAPLE LEAVES ---
@@ -242,16 +266,25 @@ function initSeasonParticles(season) {
             ctx.restore();
         }
 
-        function animateAutumn() {
+        let lastTime = performance.now();
+        function animateAutumn(now) {
+            if (document.hidden) {
+                lastTime = now;
+                requestAnimationFrame(animateAutumn);
+                return;
+            }
+            const dt = Math.min((now - lastTime) / 16.667, 2.5);
+            lastTime = now;
+
             ctx.clearRect(0, 0, width, height);
-            breeze += (targetBreeze - breeze) * 0.035;
+            breeze += (targetBreeze - breeze) * Math.min(0.035 * dt, 1);
 
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
-                p.swing += p.swingSpeed + breeze * 0.02;
-                p.x += p.speedX + Math.sin(p.swing) * 1.5 + breeze * 2.2;
-                p.y += p.speedY + (breeze > 0.8 ? -0.3 : 0);
-                p.angle += p.angularSpeed + breeze * 1.2;
+                p.swing += (p.swingSpeed + breeze * 0.02) * dt;
+                p.x += (p.speedX + Math.sin(p.swing) * 1.5 + breeze * 2.2) * dt;
+                p.y += (p.speedY + (breeze > 0.8 ? -0.3 : 0)) * dt;
+                p.angle += (p.angularSpeed + breeze * 1.2) * dt;
 
                 if (p.y > height + 25) {
                     p.y = -25;
@@ -264,7 +297,7 @@ function initSeasonParticles(season) {
             }
             requestAnimationFrame(animateAutumn);
         }
-        animateAutumn();
+        requestAnimationFrame(animateAutumn);
 
     } else if (season === 'winter') {
         // --- ❄️ WINTER SNOWFLAKES ---
@@ -283,15 +316,24 @@ function initSeasonParticles(season) {
             });
         }
 
-        function animateWinter() {
+        let lastTime = performance.now();
+        function animateWinter(now) {
+            if (document.hidden) {
+                lastTime = now;
+                requestAnimationFrame(animateWinter);
+                return;
+            }
+            const dt = Math.min((now - lastTime) / 16.667, 2.5);
+            lastTime = now;
+
             ctx.clearRect(0, 0, width, height);
-            breeze += (targetBreeze - breeze) * 0.035;
+            breeze += (targetBreeze - breeze) * Math.min(0.035 * dt, 1);
 
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
-                p.drift += p.driftSpeed + breeze * 0.01;
-                p.x += p.speedX + Math.sin(p.drift) * 0.6 + breeze * 1.2;
-                p.y += p.speedY;
+                p.drift += (p.driftSpeed + breeze * 0.01) * dt;
+                p.x += (p.speedX + Math.sin(p.drift) * 0.6 + breeze * 1.2) * dt;
+                p.y += p.speedY * dt;
 
                 if (p.y > height + 10) {
                     p.y = -10;
@@ -313,40 +355,6 @@ function initSeasonParticles(season) {
             }
             requestAnimationFrame(animateWinter);
         }
-        animateWinter();
-    }
-}
-
-// 2. Thematic Starting Music Selector
-function selectSeasonalTrack(season) {
-    if (typeof playlist === 'undefined' || !playlist.length) return;
-    let targetIndex = 0;
-
-    if (season === 'spring') {
-        const idx = playlist.findIndex(s => s.src.includes("Wrong Times"));
-        if (idx !== -1) targetIndex = idx;
-    } else if (season === 'summer') {
-        const idx = playlist.findIndex(s => s.src.includes("thế giới của anh"));
-        if (idx !== -1) targetIndex = idx;
-    } else if (season === 'autumn') {
-        const idx = playlist.findIndex(s => s.src.includes("mùa thu"));
-        if (idx !== -1) targetIndex = idx;
-    } else if (season === 'winter') {
-        const idx = playlist.findIndex(s => s.src.includes("dành cho em"));
-        if (idx !== -1) targetIndex = idx;
-    }
-
-    if (typeof currentSongIndex !== 'undefined' && currentSongIndex !== targetIndex) {
-        currentSongIndex = targetIndex;
-        const song = playlist[currentSongIndex];
-        const audio = document.getElementById('bg-audio');
-        if (audio && song) {
-            audio.src = song.src;
-            audio.load();
-        }
-        const songTitleEl = document.getElementById('music-song-title');
-        const songArtistEl = document.getElementById('music-song-artist');
-        if (songTitleEl && song) songTitleEl.innerText = song.title;
-        if (songArtistEl && song) songArtistEl.innerText = song.artist;
+        requestAnimationFrame(animateWinter);
     }
 }

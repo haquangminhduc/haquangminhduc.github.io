@@ -170,9 +170,7 @@ function updateCalendarDisplay() {
 }
 updateCalendarDisplay();
 
-// 5. Floating & Twinkling Dense Star Dust Engine (Mobile Optimized)
-let currentBassEnergy = 0;
-
+// 5. Floating & Twinkling Dense Star Dust Engine (Mobile & Desktop 60/120fps Normalized)
 (function initStarDust() {
     const canvas = document.getElementById('stars-canvas');
     const fgCanvas = document.getElementById('shooting-stars-canvas');
@@ -218,12 +216,11 @@ let currentBassEnergy = 0;
             this.color = colors[Math.floor(Math.random() * colors.length)];
             this.isCross = Math.random() > 0.85;
         }
-        update() {
-            const beatBoost = isMobile ? 0 : currentBassEnergy * 0.35;
-            this.y -= (this.speedY + beatBoost * 0.2);
-            this.x += this.speedX;
-            this.twinkleAngle += (this.twinkleSpeed + beatBoost * 0.04);
-            this.alpha = this.baseAlpha + Math.sin(this.twinkleAngle) * 0.25 + beatBoost * 0.25;
+        update(dt) {
+            this.y -= this.speedY * dt;
+            this.x += this.speedX * dt;
+            this.twinkleAngle += this.twinkleSpeed * dt;
+            this.alpha = this.baseAlpha + Math.sin(this.twinkleAngle) * 0.25;
             if (this.alpha < 0.05) this.alpha = 0.05;
             if (this.alpha > 0.98) this.alpha = 0.98;
 
@@ -236,12 +233,12 @@ let currentBassEnergy = 0;
             ctx.fillStyle = this.color;
             if (!isMobile) {
                 ctx.save();
-                ctx.shadowBlur = this.size * (3 + currentBassEnergy * 2);
+                ctx.shadowBlur = this.size * 3;
                 ctx.shadowColor = this.color;
             }
 
             if (this.isCross && this.size > 1.1) {
-                const len = this.size * (2.0 + (isMobile ? 0 : currentBassEnergy * 0.6));
+                const len = this.size * 2.0;
                 ctx.beginPath();
                 ctx.moveTo(this.x, this.y - len);
                 ctx.lineTo(this.x, this.y + len);
@@ -252,7 +249,7 @@ let currentBassEnergy = 0;
                 ctx.stroke();
             } else {
                 ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size + (isMobile ? 0 : currentBassEnergy * 0.3), 0, Math.PI * 2);
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
             }
 
@@ -279,10 +276,10 @@ let currentBassEnergy = 0;
             this.color = colors[Math.floor(Math.random() * colors.length)];
             this.lineWidth = isMobile ? Math.random() * 1.5 + 1.0 : Math.random() * 2.2 + 1.2;
         }
-        update() {
-            this.x += this.vx;
-            this.y += this.vy;
-            this.alpha -= this.decay;
+        update(dt) {
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
+            this.alpha -= this.decay * dt;
         }
         draw(targetCtx) {
             if (this.alpha <= 0) return;
@@ -329,12 +326,13 @@ let currentBassEnergy = 0;
             this.color = colors[Math.floor(Math.random() * colors.length)];
             this.isCross = Math.random() > 0.5;
         }
-        update() {
-            this.x += this.vx;
-            this.y += this.vy;
-            this.vy += 0.06;
-            this.vx *= 0.95;
-            this.alpha -= this.decay;
+        update(dt) {
+            this.x += this.vx * dt;
+            this.y += this.vy * dt;
+            this.vy += 0.06 * dt;
+            const drag = Math.pow(0.95, dt);
+            this.vx *= drag;
+            this.alpha -= this.decay * dt;
         }
         draw(targetCtx) {
             if (this.alpha <= 0) return;
@@ -386,24 +384,18 @@ let currentBassEnergy = 0;
         }
     }, spawnInterval);
 
-    let lastFrameTime = 0;
-    const targetFpsInterval = isMobile ? 1000 / 30 : 0; // 30 FPS on mobile, 60 FPS on desktop
+    let lastFrameTime = performance.now();
 
     function animateStars(now) {
         if (document.hidden) {
             // Pause animation when tab/browser is hidden to save 100% CPU/GPU & battery
+            lastFrameTime = now;
             requestAnimationFrame(animateStars);
             return;
         }
 
-        if (isMobile && targetFpsInterval > 0) {
-            const delta = now - lastFrameTime;
-            if (delta < targetFpsInterval) {
-                requestAnimationFrame(animateStars);
-                return;
-            }
-            lastFrameTime = now - (delta % targetFpsInterval);
-        }
+        const dt = Math.min((now - lastFrameTime) / 16.667, 2.5);
+        lastFrameTime = now;
 
         ctx.clearRect(0, 0, width, height);
         if (fgCanvas && fgCtx) {
@@ -412,13 +404,13 @@ let currentBassEnergy = 0;
 
         // 1. Draw background stars
         for (let i = 0; i < stars.length; i++) {
-            stars[i].update();
+            stars[i].update(dt);
             stars[i].draw();
         }
 
         // 2. Draw foreground shooting stars
         for (let i = shootingStars.length - 1; i >= 0; i--) {
-            shootingStars[i].update();
+            shootingStars[i].update(dt);
             shootingStars[i].draw(fgCtx || ctx);
             if (shootingStars[i].alpha <= 0) {
                 shootingStars.splice(i, 1);
@@ -427,7 +419,7 @@ let currentBassEnergy = 0;
 
         // 3. Draw touch particles
         for (let i = touchParticles.length - 1; i >= 0; i--) {
-            touchParticles[i].update();
+            touchParticles[i].update(dt);
             touchParticles[i].draw(fgCtx || ctx);
             if (touchParticles[i].alpha <= 0) {
                 touchParticles.splice(i, 1);
@@ -438,13 +430,16 @@ let currentBassEnergy = 0;
     requestAnimationFrame(animateStars);
 
     window.addEventListener('resize', () => {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
+        const nextW = window.innerWidth;
+        const nextH = window.innerHeight;
+        if (nextW === width && nextH === height) return;
+        width = canvas.width = nextW;
+        height = canvas.height = nextH;
         if (fgCanvas) {
             fgCanvas.width = width;
             fgCanvas.height = height;
         }
-    });
+    }, { passive: true });
 })();
 
 // 6. Typewriter Effect
@@ -487,378 +482,7 @@ function typeLoop() {
 }
 typeLoop();
 
-// 7. Playlist & Web Audio API Realtime Frequency Spectrum LED Engine
-const bgAudio = document.getElementById('bg-audio');
-let isMusicPlaying = false;
-let animFrameId = null;
-
-let audioCtx = null;
-let analyserNode = null;
-let frequencyData = null;
-let audioSourceNode = null;
-
-const playlist = [
-    {
-        title: "Wrong Times (Remake)",
-        artist: "Hà Quang Minh Đức",
-        src: "Wrong Times (Remake).mp3"
-    },
-    {
-        title: "Thế Giới Của Anh",
-        artist: "Hà Quang Minh Đức",
-        src: "thế giới của anh.mp3"
-    },
-    {
-        title: "Hãy Đến Đây Bên Anh Trong Một Chiều Mùa Thu",
-        artist: "Hà Quang Minh Đức",
-        src: "hãy đến đây bên anh trong một chiều mùa thu.mp3"
-    },
-    {
-        title: "Để Dành Cho Em",
-        artist: "Hà Quang Minh Đức",
-        src: "để dành cho em.mp3"
-    }
-];
-
-let currentSongIndex = -1;
-
-function pickRandomSong() {
-    let nextIdx;
-    do {
-        nextIdx = Math.floor(Math.random() * playlist.length);
-    } while (playlist.length > 1 && nextIdx === currentSongIndex);
-
-    currentSongIndex = nextIdx;
-    const song = playlist[currentSongIndex];
-    if (bgAudio) {
-        bgAudio.src = song.src;
-    }
-    const songTitleEl = document.getElementById('music-song-title');
-    const songArtistEl = document.getElementById('music-song-artist');
-    if (songTitleEl && song) songTitleEl.innerText = song.title;
-    if (songArtistEl && song) songArtistEl.innerText = song.artist;
-    return song;
-}
-
-// Initial random song pick on load
-pickRandomSong();
-
-function playRandomSong(e) {
-    if (e) e.stopPropagation();
-    const song = pickRandomSong();
-    playMusic();
-}
-
-function initAudioAnalyser() {
-    if (audioCtx) return;
-    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
-    if (isMobileDevice) {
-        // Mobile optimization: direct native audio routing prevents WebKit silence & autoplay policy bugs
-        return;
-    }
-    try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-        analyserNode = audioCtx.createAnalyser();
-        analyserNode.fftSize = 64; // Optimized 32 frequency bins for instant performance
-        analyserNode.smoothingTimeConstant = 0.8;
-
-        if (!audioSourceNode && bgAudio) {
-            audioSourceNode = audioCtx.createMediaElementSource(bgAudio);
-            audioSourceNode.connect(analyserNode);
-            analyserNode.connect(audioCtx.destination);
-        }
-        frequencyData = new Uint8Array(analyserNode.frequencyBinCount);
-    } catch (e) {
-        console.log("Web Audio API initialization:", e);
-    }
-}
-
-function startBeatPulse() {
-    if (animFrameId) cancelAnimationFrame(animFrameId);
-
-    const card = document.getElementById('card-element');
-    const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
-    let startTime = performance.now();
-    let lastMobileStyleUpdate = 0;
-
-    function render(now) {
-        animFrameId = requestAnimationFrame(render);
-
-        let bassIntensity = 0;
-
-        if (analyserNode && frequencyData && !bgAudio.paused && !bgAudio.muted) {
-            analyserNode.getByteFrequencyData(frequencyData);
-            // Sum bass frequencies (first 6 bins)
-            let bassSum = 0;
-            const bins = 6;
-            for (let i = 0; i < bins; i++) {
-                bassSum += frequencyData[i];
-            }
-            bassIntensity = Math.min(1.0, (bassSum / (bins * 255)) * 1.4);
-            currentBassEnergy = isMobileDevice ? bassIntensity * 0.4 : bassIntensity;
-        }
-
-        // Fallback harmonic wave if audio context is warming up
-        if (bassIntensity === 0 && !bgAudio.paused && !bgAudio.muted) {
-            const elapsed = (now - startTime) / 1000;
-            const beat1 = Math.pow(Math.sin(elapsed * 4.2), 4);
-            const beat2 = Math.pow(Math.sin(elapsed * 2.1 + 0.5), 2);
-            bassIntensity = beat1 * 0.7 + beat2 * 0.3;
-            currentBassEnergy = isMobileDevice ? bassIntensity * 0.4 : bassIntensity;
-        }
-
-        if (!bgAudio.paused && !bgAudio.muted) {
-            const elapsed = (now - startTime) / 1000;
-
-            if (card) {
-                if (!isMobileDevice) {
-                    const hue = (elapsed * 50) % 360;
-                    const glowSpread = 22 + bassIntensity * 45;
-                    const borderAlpha = 0.2 + bassIntensity * 0.5;
-                    const borderColor = `hsla(${hue}, 85%, 65%, ${borderAlpha})`;
-                    const glowColor = `hsla(${hue}, 85%, 60%, ${0.28 + bassIntensity * 0.45})`;
-
-                    card.style.boxShadow = `0 20px 40px -10px rgba(0, 0, 0, 0.75), 0 0 0 ${1 + bassIntensity * 1.5}px ${borderColor}, 0 0 ${glowSpread}px ${glowColor}`;
-                    card.style.borderColor = borderColor;
-                } else {
-                    // Mobile Optimization: Throttle dynamic box shadow DOM mutations to avoid GPU fill-rate bottleneck
-                    if (now - lastMobileStyleUpdate > 80) { // Update ~12 FPS on mobile for card shadow
-                        const hue = (elapsed * 40) % 360;
-                        const borderColor = `hsla(${hue}, 80%, 65%, ${0.3 + bassIntensity * 0.35})`;
-                        card.style.borderColor = borderColor;
-                        card.style.boxShadow = `0 15px 35px -10px rgba(0, 0, 0, 0.6), 0 0 18px hsla(${hue}, 75%, 60%, 0.3)`;
-                        lastMobileStyleUpdate = now;
-                    }
-                }
-            }
-
-            updateAudioProgressBorder();
-        } else {
-            currentBassEnergy = 0;
-            if (card) {
-                card.style.boxShadow = `0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 35px rgba(99, 102, 241, 0.2)`;
-                card.style.borderColor = 'rgba(255, 255, 255, 0.12)';
-            }
-            updateAudioProgressBorder();
-        }
-    }
-    render(performance.now());
-}
-
-// 7b. Dynamic Audio Progress Border Engine (High Performance Cached geometry)
-let cachedProgressPathLength = 0;
-
-function updateAudioProgressGeometry() {
-    const card = document.getElementById('card-element');
-    const path = document.getElementById('card-audio-progress-bar');
-    if (!card || !path) return;
-
-    const rect = card.getBoundingClientRect();
-    const w = rect.width;
-    const h = rect.height;
-    if (w === 0 || h === 0) return;
-
-    const r = window.innerWidth < 640 ? 32 : 36;
-    const inset = 1.75;
-
-    const d = `
-        M ${w / 2} ${inset}
-        L ${w - r} ${inset}
-        A ${r - inset} ${r - inset} 0 0 1 ${w - inset} ${r}
-        L ${w - inset} ${h - r}
-        A ${r - inset} ${r - inset} 0 0 1 ${w - r} ${h - inset}
-        L ${r} ${h - inset}
-        A ${r - inset} ${r - inset} 0 0 1 ${inset} ${h - r}
-        L ${inset} ${r}
-        A ${r - inset} ${r - inset} 0 0 1 ${r} ${inset}
-        Z
-    `.replace(/\s+/g, ' ').trim();
-
-    path.setAttribute('d', d);
-    cachedProgressPathLength = path.getTotalLength();
-    path.style.strokeDasharray = cachedProgressPathLength;
-}
-
-function updateAudioProgressBorder() {
-    const path = document.getElementById('card-audio-progress-bar');
-    if (!path) return;
-
-    if (!cachedProgressPathLength) {
-        updateAudioProgressGeometry();
-    }
-    if (!cachedProgressPathLength) return;
-
-    if (bgAudio && bgAudio.duration && !bgAudio.paused) {
-        const progress = bgAudio.currentTime / bgAudio.duration;
-        path.style.strokeDashoffset = cachedProgressPathLength * (1 - progress);
-        path.style.opacity = '1';
-        path.style.strokeWidth = `${3 + currentBassEnergy * 2.0}px`;
-    } else {
-        path.style.opacity = '0';
-    }
-}
-
-const DEFAULT_MUSIC_VOLUME = 0.05;
-
-if (bgAudio) {
-    bgAudio.volume = DEFAULT_MUSIC_VOLUME;
-    bgAudio.addEventListener('timeupdate', updateAudioProgressBorder);
-    bgAudio.addEventListener('play', updateAudioProgressBorder);
-    bgAudio.addEventListener('pause', updateAudioProgressBorder);
-    bgAudio.addEventListener('ended', () => {
-        playRandomSong();
-    });
-}
-
-window.addEventListener('resize', updateAudioProgressBorder);
-
-function updateMusicUI(isPlaying) {
-    const musicIcon = document.getElementById('music-icon');
-    const infinityIcon = document.getElementById('music-infinity-icon');
-    const musicBtn = document.getElementById('music-toggle-btn');
-    const song = playlist[currentSongIndex];
-    const songTitleEl = document.getElementById('music-song-title');
-    const songArtistEl = document.getElementById('music-song-artist');
-    const musicPlayPauseBtn = document.getElementById('music-play-pause-btn');
-    const eqBars = document.getElementById('music-equalizer');
-
-    if (songTitleEl && song) songTitleEl.innerText = song.title;
-    if (songArtistEl && song) songArtistEl.innerText = song.artist;
-    if (musicPlayPauseBtn) {
-        musicPlayPauseBtn.innerHTML = isPlaying 
-            ? '<i class="fa-solid fa-pause text-xs text-sky-400"></i>' 
-            : '<i class="fa-solid fa-play text-xs text-sky-400"></i>';
-    }
-    if (eqBars) {
-        if (isPlaying) {
-            eqBars.classList.add('eq-playing');
-        } else {
-            eqBars.classList.remove('eq-playing');
-        }
-    }
-
-    if (isPlaying) {
-        if (musicIcon) musicIcon.className = 'fa-solid fa-compact-disc text-indigo-400 animate-spin text-[10px]';
-        if (infinityIcon) infinityIcon.className = 'fa-solid fa-infinity text-indigo-400 text-[11px] animate-pulse';
-        if (musicBtn && song) musicBtn.setAttribute('title', `Đang phát: ${song.title} (${song.artist})`);
-    } else {
-        if (musicIcon) musicIcon.className = 'fa-solid fa-volume-xmark text-rose-400 text-[10px]';
-        if (infinityIcon) infinityIcon.className = 'fa-solid fa-infinity text-slate-500 text-[11px]';
-        if (musicBtn && song) musicBtn.setAttribute('title', `Tạm dừng: ${song.title} (Bấm để phát)`);
-    }
-}
-
-function toggleMusic(e) {
-    if (e) {
-        e.stopPropagation();
-        e.preventDefault();
-    }
-    if (!bgAudio) return;
-
-    if (!bgAudio.paused && !bgAudio.muted) {
-        bgAudio.pause();
-        isMusicPlaying = false;
-        updateMusicUI(false);
-    } else {
-        playMusic(false);
-    }
-}
-
-function playMusic(isAutoAttempt = false) {
-    if (!bgAudio) return;
-    initAudioAnalyser();
-    if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-    }
-    bgAudio.muted = false;
-    bgAudio.volume = DEFAULT_MUSIC_VOLUME;
-    const playPromise = bgAudio.play();
-    if (playPromise !== undefined) {
-        playPromise.then(() => {
-            isMusicPlaying = true;
-            updateMusicUI(true);
-            startBeatPulse();
-            removeInteractionListeners();
-        }).catch(err => {
-            console.log("Audio waiting for user gesture:", err);
-            // Only update UI to paused if this was an explicit user toggle, NOT a passive auto-attempt
-            if (!isAutoAttempt) {
-                updateMusicUI(false);
-            }
-        });
-    }
-}
-
-// Trigger audio playback reliably on first user tap/click on mobile & desktop
-let interactionListenersBound = false;
-const interactionEvents = ['touchend', 'click', 'pointerup', 'keydown'];
-
-function handleUserInteraction(e) {
-    // If user clicked the music button directly, let toggleMusic handle it
-    if (e && e.target && e.target.closest && e.target.closest('#music-toggle-btn, #music-play-pause-btn, #music-next-btn')) {
-        return;
-    }
-
-    if (isMusicPlaying || (bgAudio && !bgAudio.paused)) {
-        removeInteractionListeners();
-        return;
-    }
-
-    playMusic(true);
-}
-
-function removeInteractionListeners() {
-    if (!interactionListenersBound) return;
-    interactionListenersBound = false;
-
-    interactionEvents.forEach(evt => {
-        window.removeEventListener(evt, handleUserInteraction, { capture: true });
-        document.removeEventListener(evt, handleUserInteraction, { capture: true });
-    });
-}
-
-function setupInteractionListeners() {
-    if (interactionListenersBound) return;
-    interactionListenersBound = true;
-
-    // Pre-warm audio stream on initial touch contact
-    const onFirstTouchStart = () => {
-        if (bgAudio && bgAudio.paused) {
-            bgAudio.load();
-        }
-        window.removeEventListener('touchstart', onFirstTouchStart, { passive: true });
-    };
-    window.addEventListener('touchstart', onFirstTouchStart, { passive: true, once: true });
-
-    // Catch valid gesture release events across both document & window in capture mode
-    interactionEvents.forEach(evt => {
-        window.addEventListener(evt, handleUserInteraction, { capture: true, passive: true });
-        document.addEventListener(evt, handleUserInteraction, { capture: true, passive: true });
-    });
-}
-
-setupInteractionListeners();
-
-const cardElem = document.getElementById('card-element');
-if (cardElem) {
-    cardElem.addEventListener('click', () => {
-        if (bgAudio && bgAudio.paused) {
-            playMusic(true);
-        }
-    });
-}
-
-function refreshAudioProgress() {
-    updateAudioProgressGeometry();
-    updateAudioProgressBorder();
-}
-
-document.addEventListener('DOMContentLoaded', refreshAudioProgress);
-setTimeout(refreshAudioProgress, 300);
-window.addEventListener('resize', refreshAudioProgress);
-
-// 8. Realtime Greeting Engine
+// 7. Realtime Greeting Engine
 function updateGreeting() {
     const now = new Date();
     const hour = now.getHours();
@@ -950,7 +574,10 @@ function showThemeToast(msg) {
         }
     }, 45);
 
+    let finished = false;
     function finishLoading() {
+        if (finished) return;
+        finished = true;
         clearInterval(interval);
         progress = 100;
         bar.style.width = '100%';
@@ -963,15 +590,16 @@ function showThemeToast(msg) {
                     preloader.parentNode.removeChild(preloader);
                 }
             }, 800);
-        }, 350);
+        }, 250);
     }
 
     if (document.readyState === 'complete') {
-        setTimeout(finishLoading, 400);
+        setTimeout(finishLoading, 300);
     } else {
         window.addEventListener('load', () => {
-            setTimeout(finishLoading, 400);
+            setTimeout(finishLoading, 300);
         });
+        setTimeout(finishLoading, 1800);
     }
 })();
 
